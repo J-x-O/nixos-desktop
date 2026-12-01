@@ -84,6 +84,16 @@
       libxcursor
       libxrandr
       libxi
+      libxext
+      libxinerama
+      libxrender
+      libxkbcommon
+      wayland
+      libdecor
+      vulkan-loader
+      fontconfig
+      dbus
+      libpulseaudio
     ];
   };
 
