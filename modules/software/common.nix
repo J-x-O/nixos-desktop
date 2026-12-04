@@ -30,8 +30,8 @@
         nodejs   # JS runtime (vite, tsx, npm)
         bun      # package manager for bun.lock projects
         claude-code  # `claude` in the terminal, shares ~/.claude + ~/.claude.json (craft mcp servers) with zed's agent
-        git-graph
-
+        git-lfs
+        
         # Music / Audio Production
         decent-sampler          # might need custom derivation
 
