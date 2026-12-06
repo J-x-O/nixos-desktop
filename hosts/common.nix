@@ -37,5 +37,6 @@
     "deckcraft"    # presentations
     "gridcraft"    # spreadsheets
     "solidcraft"   # parametric 3d cad
+    "fieldcraft"
   ];
 }

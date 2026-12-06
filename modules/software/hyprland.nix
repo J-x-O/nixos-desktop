@@ -89,21 +89,6 @@
         '';
       };
 
-      xdg.mimeApps = {
-        enable = true;
-        defaultApplications = {
-          "inode/directory" = "org.kde.dolphin.desktop";
-          "text/html" = "zen-beta.desktop";
-          "x-scheme-handler/http" = "zen-beta.desktop";
-          "x-scheme-handler/https" = "zen-beta.desktop";
-          "x-scheme-handler/about" = "zen-beta.desktop";
-          "x-scheme-handler/unknown" = "zen-beta.desktop";
-          "application/xhtml+xml" = "zen-beta.desktop";
-          "application/x-extension-htm" = "zen-beta.desktop";
-          "application/x-extension-html" = "zen-beta.desktop";
-          "application/x-extension-xhtml" = "zen-beta.desktop";
-        };
-      };
 
       xdg.configFile."hypr/custom/execs.lua" = lib.mkOverride 0 {
         text = ''

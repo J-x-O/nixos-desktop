@@ -20,6 +20,9 @@ let
         installPhase = ''
           mkdir -p $out/bin $out/share
           cp usr/bin/*-cli $out/bin/
+          # solidcraft-cli (>=0.54) is a thin launcher: it realpath()s itself and
+          # execvp()s the sibling `solidcraft` binary. Keep them together.
+          ${lib.optionalString (pname == "solidcraft") "cp usr/bin/${pname} $out/bin/"}
           for dir in man fish zsh bash-completion; do
             if [ -d usr/share/$dir ]; then cp -r usr/share/$dir $out/share/; fi
           done
@@ -81,7 +84,10 @@ in {
     home-manager.users.${vars.username} = {
       programs.opencode.settings.mcp = opencodeMcp;
 
-      home.packages = lib.concatMap (name: [ apps.${name}.gui apps.${name}.cli ]) cfg.apps;
+      # the gui's bwrap wrapper wins bin/<app> (desktop Exec=<app> stays unchanged);
+      # solidcraft-cli finds the plain `solidcraft` binary via its own store path,
+      # so profile priority doesn't affect it. (same idiom as software/spicetify.nix)
+      home.packages = lib.concatMap (name: [ (lib.hiPrio apps.${name}.gui) apps.${name}.cli ]) cfg.apps;
 
       # register every installed app's MCP server (`<app>-cli mcp`, headless engine) in Claude Code's
       # user scope. ~/.claude.json is mutable state, so merge into it instead of owning the file;

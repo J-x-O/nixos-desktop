@@ -8,16 +8,43 @@ repos=(
   storytold/photocraft storytold/vectorcraft storytold/filmcraft storytold/lightcraft
   storytold/pdfcraft storytold/effectcraft storytold/designcraft storytold/figcraft
   storytold/wordcraft storytold/soundcraft storytold/deckcraft storytold/cadcraft
-  storytold/gridcraft tangency-labs/solidcraft
+  storytold/gridcraft tangency-labs/solidcraft tangency-labs/fieldcraft tangency-labs/pcbcraft
 )
 
 for repo in "${repos[@]}"; do
-  curl -sfL ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} \
-    "https://api.github.com/repos/$repo/releases/latest" | jq -c --arg name "${repo#*/}" '
+  name="${repo#*/}"
+  if ! release_json=$(curl -sSL ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} \
+    "https://api.github.com/repos/$repo/releases/latest"); then
+    echo "WARN: curl failed for $repo" >&2
+    continue
+  fi
+
+  entry=$(printf '%s\n' "$release_json" | jq -c --arg name "$name" '
+    if .tag_name == null then
+      empty
+    else
       (.tag_name | ltrimstr("v")) as $version
-      | (.assets[] | select(.name == "\($name)-\($version)-linux-x86_64.AppImage")) as $asset
-      | { ($name): { version: $version, url: $asset.browser_download_url, digest: $asset.digest } }'
-done | jq -s 'add' > sources.json.tmp
+      | ([.assets[] | select(.name == "\($name)-\($version)-linux-x86_64.AppImage")] | first) as $asset
+      | if $asset == null then
+          empty
+        else
+          {
+            ($name): {
+              version: $version,
+              url: $asset.browser_download_url,
+              digest: ($asset.digest // "")
+            }
+          }
+        end
+    end')
+
+  if [ -z "$entry" ]; then
+    echo "WARN: no matching asset/release for $repo" >&2
+    continue
+  fi
+
+  printf '%s\n' "$entry"
+done | jq -s 'if length == 0 then {} else add end' > sources.json.tmp
 
 # github publishes hex sha256 digests, nix wants SRI
 jq -r 'to_entries[] | "\(.key) \(.value.digest | ltrimstr("sha256:"))"' sources.json.tmp |

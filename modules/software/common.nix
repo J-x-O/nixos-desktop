@@ -11,14 +11,14 @@
         # Creative & Media
         bitwig-studio
         blender
-        inkscape
+        # inkscape
         scribus
         obs-studio
         kicad
         prusa-slicer
         upscayl
         vlc
-        davinci-resolve
+        # davinci-resolve -> now done by filmcraft
 
         # IDEs & Dev Tools
         vscode
@@ -41,7 +41,7 @@
 
         # Office & Productivity
         loupe #image viewer
-        kdePackages.kate #quick edit files
+        # kdePackages.kate #quick edit files -> now done by wordcraft
         kdePackages.ark
         unrar #rar backend for ark
         kdePackages.filelight
