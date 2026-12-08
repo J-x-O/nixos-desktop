@@ -25,11 +25,10 @@
         zed-editor
         unityhub
         godot-mono
-        sourcegit
         ttyper
         nodejs   # JS runtime (vite, tsx, npm)
         bun      # package manager for bun.lock projects
-        claude-code  # `claude` in the terminal, shares ~/.claude + ~/.claude.json (craft mcp servers) with zed's agent
+        claude-code  # `claude` in the terminal, shares ~/.claude + ~/.claude.json (per-workspace mcp servers, see mcp.nix) with zed's agent
         git-lfs
         
         # Music / Audio Production

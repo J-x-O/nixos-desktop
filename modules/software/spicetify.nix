@@ -5,18 +5,13 @@
 #
 # Spotify itself lives in the read-only /nix/store, but spicetify needs to patch
 # its files in place, so we keep a writable copy and point a launcher at it.
-{ vars, pkgs, lib, config, ... }:
+{ vars, inputs, pkgs, lib, config, ... }:
 
 let
   # luisbocanegra/spicetify-kde-material-you: ships a spicetify theme plus
   # material-you-spicetify.py, designed to run as kde-material-you-colors'
   # on_change_hook and translate its palette into spicetify's color.ini.
-  materialYouTheme = pkgs.fetchFromGitHub {
-    owner = "luisbocanegra";
-    repo = "spicetify-kde-material-you";
-    rev = "ab9c65a2fe123efda94855df3fbeaa8d32e8d9f6";
-    hash = "sha256-JZZkbn3Kkmr7mMCTWpGEi4HPO0UbbrJzOPNrlR4LaNA=";
-  };
+  materialYouTheme = inputs.spicetify-kde-material-you; # flake input
 
   spotifyWritableDir = "${vars.homeDirectory}/.local/share/spicetify-spotify";
   hookScriptPath = "${vars.homeDirectory}/.config/spicetify/material-you-spicetify.py";

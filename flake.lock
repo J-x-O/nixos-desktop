@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "aseprite-mcp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793747967,
+        "narHash": "sha256-RzmKOVsSYcnTnuNn7qu/zu7FwrIV1lJ0Sv5JYisUVaE=",
+        "owner": "diivi",
+        "repo": "aseprite-mcp",
+        "rev": "4bcdb6f5932116bbdbd1b7d3fcc1e8f965f7657a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "diivi",
+        "repo": "aseprite-mcp",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": "nixpkgs"
@@ -138,6 +154,22 @@
         "type": "github"
       }
     },
+    "mailspring-mouse-fix": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1776176157,
+        "narHash": "sha256-77XDIzDD+NQdtXd9P5z3wRdstRd5FyxkeRm0Kg9JXHA=",
+        "owner": "J-x-O",
+        "repo": "mailspring-mouse-fix",
+        "rev": "7e10c735a79758ee216f4363538bbc136fce67e8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "J-x-O",
+        "repo": "mailspring-mouse-fix",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1794840529,
@@ -226,15 +258,35 @@
     },
     "root": {
       "inputs": {
+        "aseprite-mcp": "aseprite-mcp",
         "disko": "disko",
         "home-manager": "home-manager",
         "hypr-kdeconnect-fix": "hypr-kdeconnect-fix",
         "illogical-flake": "illogical-flake",
+        "mailspring-mouse-fix": "mailspring-mouse-fix",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-godot": "nixpkgs-godot",
         "photogimp": "photogimp",
+        "spicetify-kde-material-you": "spicetify-kde-material-you",
         "zed-netcoredbg": "zed-netcoredbg",
-        "zen-browser": "zen-browser"
+        "zen-browser": "zen-browser",
+        "zippey": "zippey"
+      }
+    },
+    "spicetify-kde-material-you": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1777830367,
+        "narHash": "sha256-JZZkbn3Kkmr7mMCTWpGEi4HPO0UbbrJzOPNrlR4LaNA=",
+        "owner": "luisbocanegra",
+        "repo": "spicetify-kde-material-you",
+        "rev": "ab9c65a2fe123efda94855df3fbeaa8d32e8d9f6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "luisbocanegra",
+        "repo": "spicetify-kde-material-you",
+        "type": "github"
       }
     },
     "zed-netcoredbg": {
@@ -274,6 +326,22 @@
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
         "type": "github"
+      }
+    },
+    "zippey": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1401295020,
+        "narHash": "sha256-kFHC1VDh8KI17owOcmOoGlW7v4oxpYYPrkvGuzC4XfA=",
+        "ref": "refs/heads/master",
+        "rev": "f037ce9e9b968fa053f95cd2804a248021ffcb41",
+        "revCount": 13,
+        "type": "git",
+        "url": "https://bitbucket.org/sippey/zippey"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://bitbucket.org/sippey/zippey"
       }
     }
   },

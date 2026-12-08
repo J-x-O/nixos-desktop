@@ -3,12 +3,7 @@ let
   # freecad requires zippy for FCStd diffing
   zippey = pkgs.stdenvNoCC.mkDerivation {
     name = "zippey";
-    src = pkgs.fetchFromBitbucket {
-      owner = "sippey";
-      repo = "zippey";
-      rev = "f037ce9e9b968fa053f95cd2804a248021ffcb41";
-      hash = "sha256-kFHC1VDh8KI17owOcmOoGlW7v4oxpYYPrkvGuzC4XfA=";
-    };
+    src = inputs.zippey; # flake input
     installPhase = ''
       mkdir -p $out/bin
       cp zippey.py $out/bin/zippey.py

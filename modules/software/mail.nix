@@ -1,4 +1,4 @@
-{ vars, pkgs, lib, config, ... }:
+{ vars, inputs, pkgs, lib, config, ... }:
 let
   mailspring-wrapped = pkgs.symlinkJoin {
     name = "mailspring";
@@ -20,12 +20,7 @@ in {
     home-manager.users.${vars.username} = {
       home.packages = [ mailspring-wrapped ];
 
-      xdg.configFile."Mailspring/packages/mailspring-mouse-fix".source = pkgs.fetchFromGitHub {
-        owner = "J-x-O";
-        repo = "mailspring-mouse-fix";
-        rev = "7e10c735a79758ee216f4363538bbc136fce67e8";
-        hash = "sha256-77XDIzDD+NQdtXd9P5z3wRdstRd5FyxkeRm0Kg9JXHA=";
-      };
+      xdg.configFile."Mailspring/packages/mailspring-mouse-fix".source = inputs.mailspring-mouse-fix; # flake input
 
       xdg.desktopEntries.Mailspring = {
         name = "Mailspring";

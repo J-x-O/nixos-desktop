@@ -36,6 +36,24 @@
       url = "github:qwadrox/zed-netcoredbg";
       flake = false;
     };
+
+    # plain source repos used by modules (via `inputs.<name>`), tracked by `nix flake update`
+    aseprite-mcp = {
+      url = "github:diivi/aseprite-mcp";
+      flake = false;
+    };
+    mailspring-mouse-fix = {
+      url = "github:J-x-O/mailspring-mouse-fix";
+      flake = false;
+    };
+    spicetify-kde-material-you = {
+      url = "github:luisbocanegra/spicetify-kde-material-you";
+      flake = false;
+    };
+    zippey = {
+      url = "git+https://bitbucket.org/sippey/zippey";
+      flake = false;
+    };
   };
 
   outputs = { self, nixpkgs, disko, home-manager, photogimp, zed-netcoredbg, ... }@inputs:

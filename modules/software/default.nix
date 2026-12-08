@@ -2,7 +2,7 @@
   imports = [
     ./agent-memory.nix
     ./aseprite.nix
-    ./chitubox.nix
+    ./bb.nix
     ./common.nix
     ./dolphin.nix
     ./freecad.nix
@@ -10,10 +10,9 @@
     ./hyprland.nix
     ./kdeconnect.nix
     ./mail.nix
+    ./mcp.nix
     ./media-inhibit.nix
     ./craft
-    ./lycheeslicer.nix
-    ./mslicer.nix
     ./opencode.nix
     ./spicetify.nix
     ./steam.nix

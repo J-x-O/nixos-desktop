@@ -1,0 +1,1 @@
+- [MCP per workspace](mcp-per-workspace.md) — MCP servers off by default, `mcp-ws on <name>` per workspace (token cost)

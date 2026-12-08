@@ -1,8 +1,12 @@
 { vars, pkgs, lib, config, ... }:
 let
-  # Craft apps (https://getartcraft.com) + SolidCraft, wrapped from their official AppImages.
+  # Craft apps (https://getartcraft.com) + SolidCraft, FieldCraft, MergeCraft (git gui) and MailCraft, wrapped from their official AppImages.
   # update: ./update.sh regenerates sources.json from the latest GitHub releases
   sources = lib.importJSON ./sources.json;
+
+  # gui-only apps: no <app>-cli in the AppImage, so no headless cli and no MCP server
+  noCli = [ "mergecraft" ];
+  hasCli = name: !(lib.elem name noCli);
 
   mkCraftApp = pname: { version, url, hash }:
     let
@@ -11,7 +15,7 @@ let
     in {
       # headless <app>-cli (convert/run/batch/mcp/...). plain rust binaries that only need libc/libgcc,
       # so patchelf them instead of a bwrap FHS env (that one can't chdir into e.g. /etc/nixos)
-      cli = pkgs.stdenv.mkDerivation {
+      cli = if !hasCli pname then null else pkgs.stdenv.mkDerivation {
         pname = "${pname}-cli";
         inherit version;
         src = extracted;
@@ -64,14 +68,10 @@ let
     lightcraft = [ ];
     gridcraft = [ ];
     cadcraft = [ ];
+    # headless on its own (empty) mailbox; files only under ~, and sending, deleting, accounts and
+    # settings stay refused (no --allow). `mailcraft-cli mcp --connect` bridges to the running app
+    mailcraft = [ "--files" home ];
   };
-
-  # opencode's mcp schema takes one argv list instead of claude code's command + args pair
-  opencodeMcp = lib.genAttrs cfg.apps (name: {
-    type = "local";
-    command = [ (lib.getExe apps.${name}.cli) "mcp" ] ++ (mcpArgs.${name} or roots);
-    enabled = true;
-  });
 in {
   options.myHome.craft.apps = lib.mkOption {
     type = lib.types.listOf (lib.types.enum (lib.attrNames sources));
@@ -82,37 +82,17 @@ in {
 
   config = lib.mkIf (cfg.apps != [ ]) {
     home-manager.users.${vars.username} = {
-      programs.opencode.settings.mcp = opencodeMcp;
-
       # the gui's bwrap wrapper wins bin/<app> (desktop Exec=<app> stays unchanged);
       # solidcraft-cli finds the plain `solidcraft` binary via its own store path,
       # so profile priority doesn't affect it. (same idiom as software/spicetify.nix)
-      home.packages = lib.concatMap (name: [ (lib.hiPrio apps.${name}.gui) apps.${name}.cli ]) cfg.apps;
-
-      # register every installed app's MCP server (`<app>-cli mcp`, headless engine) in Claude Code's
-      # user scope. ~/.claude.json is mutable state, so merge into it instead of owning the file;
-      # craft entries for apps that got removed from cfg.apps are dropped again
-      home.activation.claudeCraftMcp = let
-        servers = lib.genAttrs cfg.apps (name: {
-          type = "stdio";
-          command = lib.getExe apps.${name}.cli;
-          args = [ "mcp" ] ++ (mcpArgs.${name} or roots);
-        });
-        serversJson = pkgs.writeText "craft-mcp.json" (builtins.toJSON servers);
-        allNames = builtins.toJSON (lib.attrNames sources);
-      in {
-        after = [ "writeBoundary" ];
-        before = [ ];
-        data = ''
-          f="$HOME/.claude.json"
-          [ -s "$f" ] || echo '{}' > "$f"
-          tmp=$(mktemp)
-          ${lib.getExe pkgs.jq} --slurpfile new ${serversJson} --argjson all '${allNames}' \
-            '.mcpServers = (((.mcpServers // {}) | with_entries(select(.key as $k | $all | index($k) | not))) + $new[0])' \
-            "$f" > "$tmp" && cat "$tmp" > "$f"
-          rm -f "$tmp"
-        '';
-      };
+      home.packages = lib.concatMap (name: [ (lib.hiPrio apps.${name}.gui) ] ++ lib.optional (hasCli name) apps.${name}.cli) cfg.apps;
     };
+
+    # `<app>-cli mcp` (headless engine) for every installed app with a cli; off by default,
+    # enabled per workspace with `mcp-ws on <app>` (see ../mcp.nix)
+    myHome.mcp.servers = lib.genAttrs (lib.filter hasCli cfg.apps) (name: {
+      command = lib.getExe apps.${name}.cli;
+      args = [ "mcp" ] ++ (mcpArgs.${name} or roots);
+    });
   };
 }
