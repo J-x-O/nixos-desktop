@@ -15,7 +15,13 @@ let
     extraInstallCommands = ''
       install -Dm644 ${extracted}/bb.desktop $out/share/applications/bb.desktop
       sed -i 's|^Exec=AppRun|Exec=bb|' $out/share/applications/bb.desktop
-      cp -r ${extracted}/usr/share/icons $out/share/
+      # bb only ships a 1024x1024 icon, a size hicolor's index.theme does not list,
+      # so `Icon=bb` resolves to nothing. Scale it into the standard hicolor sizes.
+      for size in 16 22 24 32 48 64 96 128 256 512; do
+        install -d $out/share/icons/hicolor/''${size}x''${size}/apps
+        ${lib.getExe pkgs.imagemagick} ${extracted}/usr/share/icons/hicolor/1024x1024/apps/bb.png \
+          -resize ''${size}x''${size} $out/share/icons/hicolor/''${size}x''${size}/apps/bb.png
+      done
     '';
     meta.mainProgram = "bb";
   };
