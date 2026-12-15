@@ -1,1 +1,2 @@
 - [MCP per workspace](mcp-per-workspace.md) — MCP servers off by default, `mcp-ws on <name>` per workspace (token cost)
+- [Agent skills module](agent-skills-module.md) — shared skills, dispatch policy, memory rules 8-9 and the Operator preferences list live in agent-memory.nix (2026-12-15)
