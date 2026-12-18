@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesco <JescoVogt@web.de>
+Date: Fri, 18 Dec 2026 16:56:48 +0100
+Subject: [PATCH 4/8] qt: use the kde platform theme so Dolphin follows the
+ wallpaper colors
+
+qt6ct ignores kdeglobals, so Qt/KDE apps kept their colors when kde-material-you-colors
+rewrote the scheme. Adds plasma-integration (the "kde" plugin) and plasma-workspace
+(plasma-apply-colorscheme).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ home-modules/dotfiles.nix | 6 ++++--
+ home-modules/packages.nix | 2 ++
+ 2 files changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/home-modules/dotfiles.nix b/home-modules/dotfiles.nix
+index 298d7eb..3d7b7ff 100644
+--- a/home-modules/dotfiles.nix
++++ b/home-modules/dotfiles.nix
+@@ -286,8 +286,10 @@ hl.env("XDG_DATA_DIRS",
+   ":${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}" ..
+   ":${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}")
+ 
+--- Use qt6ct (available in Nix profile) instead of upstream "kde"
+-hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
++-- Use the "kde" platform theme (via kdePackages.plasma-integration) so Qt/KDE Frameworks
++-- apps (Dolphin, etc.) read live color updates from kdeglobals, as written by
++-- kde-material-you-colors + plasma-apply-colorscheme.
++hl.env("QT_QPA_PLATFORMTHEME", "kde")
+ LUAEOF
+         chmod u+w "$hyprCustomEnv"
+         echo "Generated hyprland custom/env.lua with NixOS paths"
+diff --git a/home-modules/packages.nix b/home-modules/packages.nix
+index 4e65b07..924d6a8 100644
+--- a/home-modules/packages.nix
++++ b/home-modules/packages.nix
+@@ -124,6 +124,8 @@ in
+       kdePackages.polkit-kde-agent-1  # Polkit authentication agent
+       kdePackages.kdialog  # Dialog prompts
+       kdePackages.kirigami
++      kdePackages.plasma-workspace  # Provides plasma-apply-colorscheme, used by kde-material-you-colors
++      kdePackages.plasma-integration  # Provides the "kde" Qt platform theme plugin (reads kdeglobals)
+ 
+       # Additional Qt support
+       libsForQt5.qtgraphicaleffects

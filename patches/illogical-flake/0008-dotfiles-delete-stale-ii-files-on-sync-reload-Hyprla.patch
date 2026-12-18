@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesco <JescoVogt@web.de>
+Date: Fri, 18 Dec 2026 17:14:04 +0100
+Subject: [PATCH 8/8] dotfiles: delete stale ii files on sync, reload Hyprland
+ afterwards
+
+- quickshell/ii and hypr/hyprland are pure ii code, so files upstream removed are now
+  removed there too (rsync --delete limited to those dirs; generated colors, home-manager
+  links and everything else in ~/.config stay protected)
+- Hyprland hot-reloads each file as the sync writes it and may read a half-updated tree;
+  one reload after the sync settles it
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ home-modules/dotfiles.nix | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/home-modules/dotfiles.nix b/home-modules/dotfiles.nix
+index a57a9ba..21cefd3 100644
+--- a/home-modules/dotfiles.nix
++++ b/home-modules/dotfiles.nix
+@@ -30,6 +30,11 @@ let
+     "gtk-4.0/gtk.css"
+   ];
+ 
++  # Pure ii code (no user or generated state): files upstream deleted are deleted here too, so a
++  # stale QML/Lua file can't linger. Excluded files (generated colors, home-manager links) are
++  # kept, and everything outside these dirs is protected.
++  ownedConfigDirs = [ "quickshell/ii" "hypr/hyprland" ];
++
+   generalIsHmManaged =builtins.elem "hypr/custom/general.lua" hmConfigTargets;
+ 
+   # Upstream .config with all NixOS patches applied at build time. Activation then only syncs
+@@ -200,10 +205,21 @@ in
+         --exclude=/illogical-impulse \
+         "''${generatedExcludes[@]}" \
+         ${lib.concatMapStringsSep " " (t: lib.escapeShellArg "--exclude=/${t}") hmConfigTargets} \
++        --delete ${lib.concatMapStringsSep " " (d: lib.escapeShellArg "--filter=R /${d}/**") ownedConfigDirs} \
++        --filter='P **' \
+         "$configPath/" "$targetPath/"
+ 
+       echo "Synced Illogical Impulse configuration files to ~/.config"
+ 
++      # Hyprland hot-reloads every file the sync touches, so it may have read a half-updated tree.
++      # Reload once the tree is complete. The activation may run without HYPRLAND_INSTANCE_SIGNATURE
++      # (home-manager-<user>.service), so look for live instances in the runtime dir.
++      for sock in "''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/hypr/*/.socket.sock; do
++        [ -S "$sock" ] || continue
++        HYPRLAND_INSTANCE_SIGNATURE=$(basename "$(dirname "$sock")") \
++          $DRY_RUN_CMD ${pkgs.hyprland}/bin/hyprctl reload >/dev/null 2>&1 || true
++      done
++
+       # Fix fontconfig conf.d if it's a file instead of directory
+       if [ -f "$targetPath/fontconfig/conf.d" ]; then
+         $DRY_RUN_CMD rm "$targetPath/fontconfig/conf.d"

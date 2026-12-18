@@ -1,0 +1,81 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: krane <chris@krane.dev>
+Date: Sat, 28 Nov 2026 17:14:03 +0100
+Subject: [PATCH 6/8] fix(screenshot): copy screenshots to the clipboard as
+ image/png
+
+Backport of pctrade/end4-pC 6de2c5f
+https://github.com/pctrade/end4-pC/commit/6de2c5f
+Problem: magick wrote the crop to stdout without a format and wl-copy got no MIME type, so clipboard-aware apps did not recognise the image and pasting failed on Wayland.
+Port: RegionSelector.qml not ported (its grim line is absent here); the Print and CTRL + Print binds in keybinds.lua get the same --type
+Drop when: the pinned ScreenshotAction.qml, Recorder.qml and the Print binds force PNG:- and wl-copy --type image/png.
+---
+ dots/.config/hypr/hyprland/keybinds.lua                     | 4 ++--
+ .../quickshell/ii/modules/common/utils/ScreenshotAction.qml | 6 +++---
+ .../quickshell/ii/modules/ii/overlay/recorder/Recorder.qml  | 2 +-
+ 3 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/dots/.config/hypr/hyprland/keybinds.lua b/dots/.config/hypr/hyprland/keybinds.lua
+index f388263b..72c17c18 100644
+--- a/dots/.config/hypr/hyprland/keybinds.lua
++++ b/dots/.config/hypr/hyprland/keybinds.lua
+@@ -93,13 +93,13 @@ hl.bind("SUPER + SHIFT + ALT + R", hl.dsp.exec_cmd(qsScripts .. "/videos/record.
+     { locked = true, description = "Utilities: Record screen (with sound)" })
+ --# Fullscreen screenshot
+ local grimhyprctl = "grim -o \"$(hyprctl activeworkspace -j | jq -r '.monitor')\""
+-hl.bind("Print", hl.dsp.exec_cmd(grimhyprctl .. " - | wl-copy"),
++hl.bind("Print", hl.dsp.exec_cmd(grimhyprctl .. " - | wl-copy --type image/png"),
+     { locked = true, description = "Utilities: Screenshot >> clipboard" })
+ hl.bind("CTRL + Print", hl.dsp.exec_cmd(
+     "mkdir -p $(xdg-user-dir PICTURES)/Screenshots && " ..
+     grimhyprctl .. " $(xdg-user-dir PICTURES)/Screenshots/Screenshot_\"$(date '+%Y-%m-%d_%H.%M.%S')\".png"
+ ), { locked = true, non_consuming = true, description = "Utilities: Screenshot >> clipboard & file" })
+-hl.bind("CTRL + Print", hl.dsp.exec_cmd(grimhyprctl .. " - | wl-copy"), { locked = true, non_consuming = true })
++hl.bind("CTRL + Print", hl.dsp.exec_cmd(grimhyprctl .. " - | wl-copy --type image/png"), { locked = true, non_consuming = true })
+ --# AI
+ hl.bind("SUPER + SHIFT + ALT + mouse:273", hl.dsp.exec_cmd(hyprScripts .. "/ai/primary-buffer-query.sh"),
+     { description = "Utilities: Generate AI summary for selected text" })
+diff --git a/dots/.config/quickshell/ii/modules/common/utils/ScreenshotAction.qml b/dots/.config/quickshell/ii/modules/common/utils/ScreenshotAction.qml
+index 8aee5afd..19d2626c 100644
+--- a/dots/.config/quickshell/ii/modules/common/utils/ScreenshotAction.qml
++++ b/dots/.config/quickshell/ii/modules/common/utils/ScreenshotAction.qml
+@@ -34,7 +34,7 @@ Singleton {
+         const rh = Math.round(height);
+         const cropBase = `magick ${StringUtils.shellSingleQuoteEscape(screenshotPath)} `
+             + `-crop ${rw}x${rh}+${rx}+${ry} +repage`
+-        const cropToStdout = `${cropBase} -`
++        const cropToStdout = `${cropBase} PNG:-`
+         const cropInPlace = `${cropBase} '${StringUtils.shellSingleQuoteEscape(screenshotPath)}'`
+         const cleanup = `rm '${StringUtils.shellSingleQuoteEscape(screenshotPath)}'`
+         const slurpRegion = `${rx},${ry} ${rw}x${rh}`
+@@ -46,7 +46,7 @@ Singleton {
+             case ScreenshotAction.Action.Copy:
+                 if (saveDir === "") {
+                     // not saving the screenshot, just copy to clipboard
+-                    return ["bash", "-c", `${cropToStdout} | wl-copy && ${cleanup}`]
++                    return ["bash", "-c", `${cropToStdout} | wl-copy --type image/png && ${cleanup}`]
+                     break;
+                 }
+                 return [
+@@ -54,7 +54,7 @@ Singleton {
+                     `mkdir -p '${StringUtils.shellSingleQuoteEscape(saveDir)}' && \
+                     saveFileName="screenshot-$(date '+%Y-%m-%d_%H.%M.%S').png" && \
+                     savePath="${saveDir}/$saveFileName" && \
+-                    ${cropToStdout} | tee >(wl-copy) > "$savePath" && \
++                    ${cropToStdout} | tee >(wl-copy --type image/png) > "$savePath" && \
+                     ${cleanup}`
+                 ]
+ 
+diff --git a/dots/.config/quickshell/ii/modules/ii/overlay/recorder/Recorder.qml b/dots/.config/quickshell/ii/modules/ii/overlay/recorder/Recorder.qml
+index 81288412..6a643895 100644
+--- a/dots/.config/quickshell/ii/modules/ii/overlay/recorder/Recorder.qml
++++ b/dots/.config/quickshell/ii/modules/ii/overlay/recorder/Recorder.qml
+@@ -40,7 +40,7 @@ StyledOverlayWidget {
+                     name: "Screenshot"
+                     onClicked: {
+                         GlobalStates.overlayOpen = false;
+-                        Quickshell.execDetached(["bash", "-c", "grim - | wl-copy"]);
++                        Quickshell.execDetached(["bash", "-c", "grim - | wl-copy --type image/png"]);
+                     }
+                 }
+ 

@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesco <JescoVogt@web.de>
+Date: Fri, 18 Dec 2026 16:57:15 +0100
+Subject: [PATCH 7/8] packages: add bibata-cursors
+
+The dots set Bibata-Modern-Classic in hyprland/execs.lua, but nothing installed it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ home-modules/packages.nix | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/home-modules/packages.nix b/home-modules/packages.nix
+index 820b059..521df63 100644
+--- a/home-modules/packages.nix
++++ b/home-modules/packages.nix
+@@ -105,6 +105,7 @@ in
+       # opencv is included in pythonEnv, no need to include it separately
+ 
+       # Themes and icons
++      bibata-cursors  # hyprland/execs.lua runs `hyprctl setcursor Bibata-Modern-Classic 24`
+       adw-gtk3
+       customPkgs.illogical-impulse-oneui4-icons
+       papirus-icon-theme  # Primary icon theme

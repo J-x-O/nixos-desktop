@@ -1,4 +1,27 @@
-{ vars, inputs, pkgs, config, lib, ... }: {
+{ vars, inputs, pkgs, config, lib, ... }:
+let
+  # illogical-impulse = soymou's home-manager module + end-4's dots, each with our patch series
+  # from patches/ applied (patches/README.md). Built from bare nixpkgs: deriving applyPatches from
+  # the module `pkgs` makes `imports` depend on `config` (infinite recursion).
+  bare = inputs.nixpkgs.legacyPackages.x86_64-linux;
+  # every *.patch below dir, sorted by path, so NN-series/NNNN-*.patch apply in order
+  patchesIn = dir: lib.sort (a: b: toString a < toString b)
+    (lib.filter (p: lib.hasSuffix ".patch" (toString p)) (lib.filesystem.listFilesRecursive dir));
+  module = bare.applyPatches {
+    name = "illogical-flake-patched";
+    src = inputs.illogical-flake;
+    patches = patchesIn ../../patches/illogical-flake;
+  };
+  dotfiles = bare.applyPatches {
+    name = "dots-hyprland-patched";
+    src = inputs.dots-hyprland;
+    patches = patchesIn ../../patches/dots-hyprland;
+  };
+  illogicalImpulse = { config, lib, pkgs, ... }: import "${module}/home-module.nix" {
+    inherit config lib pkgs;
+    inputs = { inherit (inputs) nur; inherit dotfiles; };
+  };
+in {
 
   options.myHome.hyprland = {
     enable = lib.mkEnableOption "hyprland with illogical-impulse" // { default = true; };
@@ -49,8 +72,9 @@
       })
     ];
 
-    home-manager.users.${vars.username} = {
-      imports = [ inputs.illogical-flake.homeManagerModules.default ];
+    home-manager.users.${vars.username} = hm: {
+      imports = [ illogicalImpulse ];
+
       programs.illogical-impulse.enable = true;
 
       xdg.configFile."hypr/custom/keybinds.lua" = lib.mkOverride 0 {

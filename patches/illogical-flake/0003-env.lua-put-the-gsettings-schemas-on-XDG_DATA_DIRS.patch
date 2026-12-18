@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesco <JescoVogt@web.de>
+Date: Fri, 18 Dec 2026 16:56:48 +0100
+Subject: [PATCH 3/8] env.lua: put the gsettings schemas on XDG_DATA_DIRS
+
+Without them every gsettings call from the session (switchwall.sh's dark/light toggle,
+gtk-theme) fails with "No schemas installed", so the setting never reaches the portal.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ home-modules/dotfiles.nix | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/home-modules/dotfiles.nix b/home-modules/dotfiles.nix
+index d40da61..298d7eb 100644
+--- a/home-modules/dotfiles.nix
++++ b/home-modules/dotfiles.nix
+@@ -281,7 +281,10 @@ hl.env("XDG_DATA_DIRS",
+   ":/run/current-system/sw/share" ..
+   ":" .. home_dir .. "/.local/share/flatpak/exports/share" ..
+   ":/var/lib/flatpak/exports/share" ..
+-  ":/usr/local/share:/usr/share")
++  ":/usr/local/share" ..
++  ":/usr/share" ..
++  ":${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}" ..
++  ":${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}")
+ 
+ -- Use qt6ct (available in Nix profile) instead of upstream "kde"
+ hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")

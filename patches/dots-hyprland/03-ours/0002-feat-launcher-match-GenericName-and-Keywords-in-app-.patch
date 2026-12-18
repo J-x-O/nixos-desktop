@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesco <JescoVogt@web.de>
+Date: Fri, 18 Dec 2026 16:57:44 +0100
+Subject: [PATCH 2/2] feat(launcher): match GenericName and Keywords in app
+ search
+
+Problem: the launcher only fuzzy-matches Name, so typing e.g. "sheets", "calc" or
+"excel" never finds an app whose .desktop lists those as Keywords/GenericName (GridCraft).
+Drop when: upstream AppSearch indexes keywords itself.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ dots/.config/quickshell/ii/services/AppSearch.qml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/dots/.config/quickshell/ii/services/AppSearch.qml b/dots/.config/quickshell/ii/services/AppSearch.qml
+index 358b8d20..cc56eef2 100644
+--- a/dots/.config/quickshell/ii/services/AppSearch.qml
++++ b/dots/.config/quickshell/ii/services/AppSearch.qml
+@@ -49,7 +49,7 @@ Singleton {
+     )
+     
+     readonly property var preppedNames: list.map(a => ({
+-        name: Fuzzy.prepare(`${a.name} `),
++        name: Fuzzy.prepare(`${a.name} ${a.genericName ?? ""} ${(a.keywords ?? []).join(" ")} `),
+         entry: a
+     }))
+ 

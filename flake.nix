@@ -12,8 +12,19 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # illogical-impulse: soymou's home-manager module + end-4's dots, both patched from
+    # patches/ (see patches/README.md and modules/software/hyprland.nix). soymou is unmaintained,
+    # so it stays pinned; dots-hyprland and nur move with `nix flake update`.
     illogical-flake = {
-      url = "github:J-x-O/illogical-flake/bbdb388e9ea07e70e7904c823954ea8b3e39d131";
+      url = "github:soymou/illogical-flake/8629ef302b956cf6ab0089338a867dbe844156fd";
+      flake = false;
+    };
+    dots-hyprland = {
+      url = "git+https://github.com/end-4/dots-hyprland?submodules=1";
+      flake = false;
+    };
+    nur = {
+      url = "github:nix-community/NUR"; # only for the gabarito font
       inputs.nixpkgs.follows = "nixpkgs";
     };
     disko.url = "github:nix-community/disko";

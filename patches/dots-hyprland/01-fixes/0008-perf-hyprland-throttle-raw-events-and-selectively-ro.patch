@@ -1,0 +1,150 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: krane <chris@krane.dev>
+Date: Mon, 28 Sep 2026 16:59:46 +0200
+Subject: [PATCH 08/11] perf(hyprland): throttle raw events and selectively
+ route IPC queries
+
+Backport of pctrade/end4-pC 1b51f7a, plus the intent of 204f22f
+https://github.com/pctrade/end4-pC/commit/1b51f7a
+https://github.com/pctrade/end4-pC/commit/204f22f
+Problem: every raw Hyprland event ran all five hyprctl queries; dragging a window fires dozens of events per second.
+Port: hand-ported. Dropped the fork's WM.compositor guards (no compositor abstraction at the pin). Added a configreloaded branch that refreshes monitors and workspaces; 204f22f itself only changes a fork-only settings component. Widened the fork's routing so workspace and activespecial events also refresh monitors, fullscreen refreshes workspaces, and openlayer/closelayer refresh layers, since consumers read those. Also refreshes clients on moveworkspace and monitor hotplug, and matches Hyprland's minimized event name. Coalesces events into at most one round of queries every 60ms (leading-edge throttle) rather than debouncing until the stream goes quiet, so a continuous stream of events (a drag, a spinner title) cannot starve refreshes indefinitely.
+Drop when: the pinned services/HyprlandData.qml throttles onRawEvent.
+---
+ .../quickshell/ii/services/HyprlandData.qml   | 96 ++++++++++++++++---
+ 1 file changed, 84 insertions(+), 12 deletions(-)
+
+diff --git a/dots/.config/quickshell/ii/services/HyprlandData.qml b/dots/.config/quickshell/ii/services/HyprlandData.qml
+index 5dfedab6..43cd4c12 100644
+--- a/dots/.config/quickshell/ii/services/HyprlandData.qml
++++ b/dots/.config/quickshell/ii/services/HyprlandData.qml
+@@ -46,28 +46,71 @@ Singleton {
+ 
+     // Internals
+ 
++    // Leading-edge throttle, 60ms: debouncing would starve under a continuous stream (drag, spinner title).
++    // A running query is never restarted (it would truncate its output): its flag stays set and retries next tick.
++    property bool _pendingClients: false
++    property bool _pendingMonitors: false
++    property bool _pendingLayers: false
++    property bool _pendingWorkspaces: false
++
++    // A flag flushes once none of its procs run; all of them restart together (workspaces is two queries).
++    readonly property var _pendingTable: [
++        { flag: "_pendingClients", procs: [getClients] },
++        { flag: "_pendingMonitors", procs: [getMonitors] },
++        { flag: "_pendingLayers", procs: [getLayers] },
++        { flag: "_pendingWorkspaces", procs: [getWorkspaces, getActiveWorkspace] },
++    ]
++
++    function flushPending() {
++        for (const entry of root._pendingTable) {
++            if (!root[entry.flag]) continue;
++            if (entry.procs.some(proc => proc.running)) continue;
++            for (const proc of entry.procs) proc.running = true;
++            root[entry.flag] = false;
++        }
++    }
++
++    Timer {
++        id: eventThrottleTimer
++        interval: 60
++        repeat: false
++        onTriggered: {
++            root.flushPending();
++            if (root._pendingClients || root._pendingMonitors || root._pendingLayers || root._pendingWorkspaces) {
++                eventThrottleTimer.start();
++            }
++        }
++    }
++
++    function queueUpdate(clients = false, workspaces = false, monitors = false, layers = false) {
++        if (clients) root._pendingClients = true;
++        if (workspaces) root._pendingWorkspaces = true;
++        if (monitors) root._pendingMonitors = true;
++        if (layers) root._pendingLayers = true;
++        if (!eventThrottleTimer.running) {
++            root.flushPending();
++            eventThrottleTimer.start();
++        }
++    }
++
+     function updateWindowList() {
+-        getClients.running = true;
++        queueUpdate(true, false, false, false);
+     }
+ 
+     function updateLayers() {
+-        getLayers.running = true;
++        queueUpdate(false, false, false, true);
+     }
+ 
+     function updateMonitors() {
+-        getMonitors.running = true;
++        queueUpdate(false, false, true, false);
+     }
+ 
+     function updateWorkspaces() {
+-        getWorkspaces.running = true;
+-        getActiveWorkspace.running = true;
++        queueUpdate(false, true, false, false);
+     }
+ 
+     function updateAll() {
+-        updateWindowList();
+-        updateMonitors();
+-        updateLayers();
+-        updateWorkspaces();
++        queueUpdate(true, true, true, true);
+     }
+ 
+     function biggestWindowForWorkspace(workspaceId) {
+@@ -80,7 +123,11 @@ Singleton {
+     }
+ 
+     Component.onCompleted: {
+-        updateAll();
++        getClients.running = true;
++        getMonitors.running = true;
++        getLayers.running = true;
++        getWorkspaces.running = true;
++        getActiveWorkspace.running = true;
+     }
+ 
+     Connections {
+@@ -88,8 +135,33 @@ Singleton {
+ 
+         function onRawEvent(event) {
+             // console.log("Hyprland raw event:", event.name);
+-            if (["openlayer", "closelayer", "screencast"].includes(event.name)) return;
+-            updateAll()
++            const name = event.name;
++            if (["screencast", "submap", "activelayout"].includes(name)) return;
++
++            if (name === "openlayer" || name === "closelayer") {
++                root.queueUpdate(false, false, false, true);
++            } else if (name.startsWith("moveworkspace")) {
++                // Background.qml filters windows by monitor, so clients refresh too.
++                root.queueUpdate(true, true, true, false);
++            } else if (name.startsWith("workspace") || name.startsWith("createworkspace") || name.startsWith("destroyworkspace") || name === "renameworkspace") {
++                root.queueUpdate(false, true, true, false);
++            } else if (name.startsWith("openwindow") || name.startsWith("closewindow") || name.startsWith("movewindow")) {
++                root.queueUpdate(true, true, false, false);
++            } else if (name.startsWith("window") || name.startsWith("activewindow") || name === "changefloatingmode" || name === "pin" || name === "urgent" || name === "minimized") {
++                root.queueUpdate(true, false, false, false);
++            } else if (name === "fullscreen") {
++                root.queueUpdate(true, true, false, false);
++            } else if (name.startsWith("monitor")) {
++                root.queueUpdate(true, true, true, false);
++            } else if (name === "focusedmon") {
++                root.queueUpdate(false, true, true, false);
++            } else if (name.startsWith("activespecial")) {
++                root.queueUpdate(false, true, true, false);
++            } else if (name === "configreloaded") {
++                root.queueUpdate(false, true, true, false);
++            } else {
++                root.queueUpdate(true, true, false, false);
++            }
+         }
+     }
+ 

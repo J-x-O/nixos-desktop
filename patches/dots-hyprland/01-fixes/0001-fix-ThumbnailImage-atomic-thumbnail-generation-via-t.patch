@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: krane <chris@krane.dev>
+Date: Mon, 28 Sep 2026 16:42:00 +0200
+Subject: [PATCH 01/11] fix(ThumbnailImage): atomic thumbnail generation via
+ temp file + mv
+
+Backport of pctrade/end4-pC 05b50d9
+https://github.com/pctrade/end4-pC/commit/05b50d9
+Problem: concurrent magick processes wrote the same cache file, clobbering each other and regenerating thumbnails on every open (up to ~290% CPU).
+Port: clean, comments trimmed, except the shell variable $tmp, which the fork wrote as ${tmp} inside the QML template literal so QML evaluated it as JavaScript (ReferenceError, no thumbnails).
+Drop when: the pinned modules/common/widgets/ThumbnailImage.qml writes thumbnails to a temp file before moving them into place.
+---
+ .../quickshell/ii/modules/common/widgets/ThumbnailImage.qml | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/dots/.config/quickshell/ii/modules/common/widgets/ThumbnailImage.qml b/dots/.config/quickshell/ii/modules/common/widgets/ThumbnailImage.qml
+index 50315b2b..d3a72e30 100644
+--- a/dots/.config/quickshell/ii/modules/common/widgets/ThumbnailImage.qml
++++ b/dots/.config/quickshell/ii/modules/common/widgets/ThumbnailImage.qml
+@@ -42,8 +42,10 @@ StyledImage {
+         id: thumbnailGeneration
+         command: {
+             const maxSize = Images.thumbnailSizes[root.thumbnailSizeName];
+-            return ["bash", "-c", 
+-                `[ -f '${FileUtils.trimFileProtocol(root.thumbnailPath)}' ] && exit 0 || { magick '${root.sourcePath}' -resize ${maxSize}x${maxSize} '${FileUtils.trimFileProtocol(root.thumbnailPath)}' && exit 1; }`
++            const thumbPath = FileUtils.trimFileProtocol(root.thumbnailPath);
++            return ["bash", "-c",
++                // Temp file + mv: concurrent runs or a mid-generation close cannot leave a half-written thumbnail.
++                `[ -f '${thumbPath}' ] && exit 0 || { tmp='${thumbPath}.$$.tmp.png'; magick '${root.sourcePath}' -resize ${maxSize}x${maxSize} "$tmp" && mv "$tmp" '${thumbPath}' && exit 1; exit 2; }`
+             ]
+         }
+         onExited: (exitCode, exitStatus) => {
