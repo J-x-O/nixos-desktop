@@ -86,6 +86,12 @@ in {
       # solidcraft-cli finds the plain `solidcraft` binary via its own store path,
       # so profile priority doesn't affect it. (same idiom as software/spicetify.nix)
       home.packages = lib.concatMap (name: [ (lib.hiPrio apps.${name}.gui) ] ++ lib.optional (hasCli name) apps.${name}.cli) cfg.apps;
+
+      # `git mc` / `git mergecraft`: open the current repo in MergeCraft. Shell aliases run in the
+      # repo root; cd ~ first because the bwrap wrapper can't chdir into paths outside its FHS (e.g. /etc/nixos).
+      programs.git.settings.alias = lib.mkIf (lib.elem "mergecraft" cfg.apps) (let
+        open = ''!f() { repo=$(pwd); cd ~ && setsid -f mergecraft "$repo" >/dev/null 2>&1; }; f'';
+      in { mc = open; mergecraft = open; });
     };
 
     # `<app>-cli mcp` (headless engine) for every installed app with a cli; off by default,

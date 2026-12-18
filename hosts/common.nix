@@ -32,6 +32,6 @@
     "solidcraft"   # parametric 3d cad
     "fieldcraft"   # fem simulation
     "mergecraft"   # git gui (no mcp)
-    "mailcraft"    # mail / calendar / contacts (trying it out next to mailspring)
+    "mailcraft"    # mail / calendar / contacts
   ];
 }

@@ -5,11 +5,9 @@
     ./bb.nix
     ./common.nix
     ./dolphin.nix
-    ./freecad.nix
     ./godot.nix
     ./hyprland.nix
     ./kdeconnect.nix
-    ./mail.nix
     ./mcp.nix
     ./media-inhibit.nix
     ./craft

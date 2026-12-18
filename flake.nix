@@ -42,16 +42,8 @@
       url = "github:diivi/aseprite-mcp";
       flake = false;
     };
-    mailspring-mouse-fix = {
-      url = "github:J-x-O/mailspring-mouse-fix";
-      flake = false;
-    };
     spicetify-kde-material-you = {
       url = "github:luisbocanegra/spicetify-kde-material-you";
-      flake = false;
-    };
-    zippey = {
-      url = "git+https://bitbucket.org/sippey/zippey";
       flake = false;
     };
   };
