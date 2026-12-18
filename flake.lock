@@ -3,11 +3,11 @@
     "aseprite-mcp": {
       "flake": false,
       "locked": {
-        "lastModified": 1793747967,
-        "narHash": "sha256-RzmKOVsSYcnTnuNn7qu/zu7FwrIV1lJ0Sv5JYisUVaE=",
+        "lastModified": 1797080610,
+        "narHash": "sha256-fVj2l1rzpPh2x3UAwt0Xw5Vxgwv3bvlgFbbYMAuoRsM=",
         "owner": "diivi",
         "repo": "aseprite-mcp",
-        "rev": "4bcdb6f5932116bbdbd1b7d3fcc1e8f965f7657a",
+        "rev": "adf2f276804e1f0e10560f5646ac24fca5d84f7f",
         "type": "github"
       },
       "original": {
@@ -21,11 +21,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1795168368,
-        "narHash": "sha256-D35n2Q2v1KrlF9LS/pFl8Z3EBMJW6qvPw5q4HMbXXLg=",
+        "lastModified": 1797487853,
+        "narHash": "sha256-VIwO+hqaTPucB9gInsZNw3VCpLr+irPc+nq6IVZhpAc=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "44761d4f745b95e037458a0e57133c5700c8e320",
+        "rev": "a4a30114d91417e1cb2e211418eb8a952cbfd760",
         "type": "github"
       },
       "original": {
@@ -34,14 +34,14 @@
         "type": "github"
       }
     },
-    "dotfiles": {
+    "dots-hyprland": {
       "flake": false,
       "locked": {
-        "lastModified": 1791686915,
-        "narHash": "sha256-kfEDg0jGfQibLGARY+EvBFLsWj5H7F984dPDm4bGeVs=",
+        "lastModified": 1796554577,
+        "narHash": "sha256-ChdFh2FaLUeMCAyUVfPSJGaUrGWFhyWCivVG6/nz2Cc=",
         "ref": "refs/heads/main",
-        "rev": "2f2a376fdb2ad738bf55f693dd0b474b64bb0ab8",
-        "revCount": 6333,
+        "rev": "cbd6bd02f80547431d0e68b095f1d3ae4aeab201",
+        "revCount": 6344,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/end-4/dots-hyprland"
@@ -55,7 +55,6 @@
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
-          "illogical-flake",
           "nur",
           "nixpkgs"
         ]
@@ -81,11 +80,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795618997,
-        "narHash": "sha256-d9Osol//t6hqeo1xlspsYMbhTJK507h6t0EmPyF5Db0=",
+        "lastModified": 1797414674,
+        "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "6a13737c0ed27c7c285f59e3be423ed972aa605f",
+        "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
         "type": "github"
       },
       "original": {
@@ -132,51 +131,29 @@
       }
     },
     "illogical-flake": {
-      "inputs": {
-        "dotfiles": "dotfiles",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "nur": "nur"
-      },
-      "locked": {
-        "lastModified": 1793984532,
-        "narHash": "sha256-zRXCxOciwy2Z5JTPqyLSnNNsRUyj7Kg6MNuo9I/GBEE=",
-        "owner": "J-x-O",
-        "repo": "illogical-flake",
-        "rev": "bbdb388e9ea07e70e7904c823954ea8b3e39d131",
-        "type": "github"
-      },
-      "original": {
-        "owner": "J-x-O",
-        "repo": "illogical-flake",
-        "rev": "bbdb388e9ea07e70e7904c823954ea8b3e39d131",
-        "type": "github"
-      }
-    },
-    "mailspring-mouse-fix": {
       "flake": false,
       "locked": {
-        "lastModified": 1776176157,
-        "narHash": "sha256-77XDIzDD+NQdtXd9P5z3wRdstRd5FyxkeRm0Kg9JXHA=",
-        "owner": "J-x-O",
-        "repo": "mailspring-mouse-fix",
-        "rev": "7e10c735a79758ee216f4363538bbc136fce67e8",
+        "lastModified": 1779068758,
+        "narHash": "sha256-7osZ24TmUVDWZDxQ8Bi/P6GYiqTWw5azNWaVd+GfohY=",
+        "owner": "soymou",
+        "repo": "illogical-flake",
+        "rev": "8629ef302b956cf6ab0089338a867dbe844156fd",
         "type": "github"
       },
       "original": {
-        "owner": "J-x-O",
-        "repo": "mailspring-mouse-fix",
+        "owner": "soymou",
+        "repo": "illogical-flake",
+        "rev": "8629ef302b956cf6ab0089338a867dbe844156fd",
         "type": "github"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1794840529,
-        "narHash": "sha256-ySrWnmZB5UsZTYGHHnBjllT05O5iFjElCRS+mabtfP0=",
+        "lastModified": 1797314405,
+        "narHash": "sha256-2VVwU8LVi3pCaTKz7EF8w75z/H5ATOS0bn8xeiRgv70=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "e21fec321d73511849707a7585e4ea155ee4bf40",
+        "rev": "082643466abda56ec087bdb1279e1e1777d9c5ca",
         "type": "github"
       },
       "original": {
@@ -204,11 +181,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1795234589,
-        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
         "type": "github"
       },
       "original": {
@@ -222,16 +199,15 @@
       "inputs": {
         "flake-parts": "flake-parts",
         "nixpkgs": [
-          "illogical-flake",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1793895785,
-        "narHash": "sha256-4gV5Awc1kQXbugOS4SMkQXlEQQXorE9H+ey3/FnU42I=",
+        "lastModified": 1797608779,
+        "narHash": "sha256-wwAyk7XUkaOJoibnLTZ++KrZtUqavBp2tUAc/HRMoKE=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "4db3d74452f668cedca53e4ba69f1116f72d937f",
+        "rev": "4ae6316145cd98b1807aacdb897cea925ff81992",
         "type": "github"
       },
       "original": {
@@ -260,17 +236,18 @@
       "inputs": {
         "aseprite-mcp": "aseprite-mcp",
         "disko": "disko",
+        "dots-hyprland": "dots-hyprland",
         "home-manager": "home-manager",
         "hypr-kdeconnect-fix": "hypr-kdeconnect-fix",
         "illogical-flake": "illogical-flake",
-        "mailspring-mouse-fix": "mailspring-mouse-fix",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-godot": "nixpkgs-godot",
+        "nur": "nur",
         "photogimp": "photogimp",
         "spicetify-kde-material-you": "spicetify-kde-material-you",
+        "t3code-nixpkgs": "t3code-nixpkgs",
         "zed-netcoredbg": "zed-netcoredbg",
-        "zen-browser": "zen-browser",
-        "zippey": "zippey"
+        "zen-browser": "zen-browser"
       }
     },
     "spicetify-kde-material-you": {
@@ -286,6 +263,23 @@
       "original": {
         "owner": "luisbocanegra",
         "repo": "spicetify-kde-material-you",
+        "type": "github"
+      }
+    },
+    "t3code-nixpkgs": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796772779,
+        "narHash": "sha256-SjjiYcTAnF2fMjYTfDaIJm9ro+3/YAFjhFnlHFfv16A=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "d5dbc9d8807103bc1d83c841aeb565c49675d7d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "d5dbc9d8807103bc1d83c841aeb565c49675d7d6",
         "type": "github"
       }
     },
@@ -315,33 +309,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1795577370,
-        "narHash": "sha256-kbm3rhM5/EX5AJEPV9Svkcdk9f1RTqfX+YWQvROKX8w=",
+        "lastModified": 1797605202,
+        "narHash": "sha256-N9EsT9fDfc4i9XtcPgtedXXsgvvCHXayUJEZDqlxlEQ=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "6c4d107744ba0760c5176a3993115b9842c19249",
+        "rev": "2e27449e3ca1550adde849956ac91284d6c13a1b",
         "type": "github"
       },
       "original": {
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
         "type": "github"
-      }
-    },
-    "zippey": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1401295020,
-        "narHash": "sha256-kFHC1VDh8KI17owOcmOoGlW7v4oxpYYPrkvGuzC4XfA=",
-        "ref": "refs/heads/master",
-        "rev": "f037ce9e9b968fa053f95cd2804a248021ffcb41",
-        "revCount": 13,
-        "type": "git",
-        "url": "https://bitbucket.org/sippey/zippey"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://bitbucket.org/sippey/zippey"
       }
     }
   },

@@ -13,7 +13,7 @@ repos=(
   storytold/wordcraft storytold/soundcraft storytold/deckcraft storytold/cadcraft
   storytold/gridcraft tangency-labs/solidcraft tangency-labs/fieldcraft tangency-labs/pcbcraft
   UCSLabs/mailcraft
-  'Jorgen-VikingGod/MergeCraft:{name}_{version}_x86_64.AppImage'
+  Jorgen-VikingGod/MergeCraft
 )
 
 new=$(cat sources.json)
