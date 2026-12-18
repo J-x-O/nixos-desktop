@@ -17,6 +17,8 @@ let
     src = inputs.dots-hyprland;
     patches = patchesIn ../../patches/dots-hyprland;
   };
+  # live checkout, not the store copy: ii writes here at runtime
+  settingsDir = "/etc/nixos/hosts/${config.networking.hostName}/illogical-impulse";
   illogicalImpulse = { config, lib, pkgs, ... }: import "${module}/home-module.nix" {
     inherit config lib pkgs;
     inputs = { inherit (inputs) nur; inherit dotfiles; };
@@ -75,6 +77,23 @@ in {
     home-manager.users.${vars.username} = hm: {
       imports = [ illogicalImpulse ];
 
+      # ii's settings (config.json, written by its settings window) live in this repo, one dir per
+      # host, so changes show up as a git diff. The directory is linked, not the file: ii rewrites
+      # config.json via `jq ... > tmp && mv`, which would replace a file symlink with a plain file.
+      home.file.".config/illogical-impulse".source =
+        hm.config.lib.file.mkOutOfStoreSymlink settingsDir;
+      # First switch on a host: move its existing settings into the repo (unless the repo already
+      # has some), keep the old dir as a backup, so linkGeneration can place the link.
+      home.activation.iiSettingsIntoRepo = hm.lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
+        live="$HOME/.config/illogical-impulse"
+        if [ -d "$live" ] && [ ! -L "$live" ]; then
+          if [ ! -e ${settingsDir}/config.json ]; then
+            $DRY_RUN_CMD mkdir -p ${settingsDir}
+            $DRY_RUN_CMD cp -an "$live/." ${settingsDir}/
+          fi
+          $DRY_RUN_CMD mv "$live" "$live.pre-repo-$(date +%s)"
+        fi
+      '';
       programs.illogical-impulse.enable = true;
 
       xdg.configFile."hypr/custom/keybinds.lua" = lib.mkOverride 0 {
