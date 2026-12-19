@@ -57,6 +57,13 @@
       url = "github:luisbocanegra/spicetify-kde-material-you";
       flake = false;
     };
+
+    # Source tree only (no nixpkgs eval) used to build t3code's packaging from the
+    # unmerged bump PR; see modules/software/common.nix. Drop once nixpkgs >= 0.1.15.
+    t3code-nixpkgs = {
+      url = "github:NixOS/nixpkgs/d5dbc9d8807103bc1d83c841aeb565c49675d7d6";
+      flake = false;
+    };
   };
 
   outputs = { self, nixpkgs, disko, home-manager, photogimp, zed-netcoredbg, ... }@inputs:
