@@ -9,7 +9,7 @@
       Include ~/.ssh/config.d/*.conf
 
       Host *
-        AddKeysToAgent yes
+        AddKeysToAgent 1h
     '';
 
     programs.git = {
@@ -27,6 +27,8 @@
       enable = true;
       components = [ "ssh" "secrets" "pkcs11" ];
     };
+    # gnome-keyring's ssh component (gcr-ssh-agent) listens here; modules/vault feeds it
+    home.sessionVariables.SSH_AUTH_SOCK = "$XDG_RUNTIME_DIR/gcr/ssh";
 
     programs.fish.enable = true;
 

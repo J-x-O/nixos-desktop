@@ -8,6 +8,7 @@
 
   environment.systemPackages = with pkgs; [
     pwgen
+    openssl  # `openssl rand -hex 32` for server keys
   ];
 
   # Polkit authentication agent for Hyprland

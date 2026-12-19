@@ -107,6 +107,8 @@ in
     home.file.".ssh/config".text = lib.mkBefore ''
       # Load the host's key from the Vault keyring before connecting (modules/vault).
       Match exec "${vault-ssh-auto}/bin/vault-ssh-auto %n"
+      # close the Match block, so the Include below applies to every host
+      Match all
     '';
 
     systemd.user.services.vault-lock-watch = {

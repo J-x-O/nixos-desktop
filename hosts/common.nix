@@ -4,6 +4,7 @@
       ../modules/common.nix
       ../modules/home.nix
       ../modules/security.nix
+      ../modules/vault
       ../modules/session.nix
       ../modules/focus.nix
     ];

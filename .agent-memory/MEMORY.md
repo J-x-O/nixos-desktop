@@ -1,3 +1,4 @@
 - [MCP per workspace](mcp-per-workspace.md) — MCP servers off by default, `mcp-ws on <name>` per workspace (token cost)
 - [Agent skills module](agent-skills-module.md) — shared skills, dispatch policy, memory rules 8-9 and the Operator preferences list live in agent-memory.nix (2026-12-15)
+- [Vault keyring](vault-keyring.md) — SSH passphrases + agent tokens in password-locked keyring collection, with-secret, open TODOs (2026-12-18)
 - [ii patch series](ii-patch-series.md) — illogical-impulse patched from patches/, no fork; follow-ups CI/settings/sidebar (2026-12-18)
