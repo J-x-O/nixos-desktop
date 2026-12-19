@@ -1,6 +1,7 @@
 {...}: {
   imports = [
     ./agent-memory.nix
+    ./agent-offscreen.nix
     ./aseprite.nix
     ./bb.nix
     ./common.nix
