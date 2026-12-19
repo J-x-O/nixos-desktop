@@ -163,6 +163,11 @@ in {
             hl.monitor({ output = "${m.output}", mode = "${m.mode}", position = "${m.position}", scale = ${luaValue m.scale}${lib.optionalString (m.transform != null) ", transform = ${toString m.transform}"} })
           '') config.myHome.hyprland.monitors}
           hl.config({ input = { kb_layout = "de" } })
+
+          -- render the cursor in software: aquamarine's KMS cursor-plane commits trigger
+          -- "Cannot commit when a page-flip is awaiting", which fills the runtime tmpfs with
+          -- hyprland.log until app launching fails ("Unit app-...service not found").
+          hl.config({ cursor = { no_hardware_cursors = 1 } })
         '';
       };
     };
