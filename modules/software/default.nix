@@ -4,6 +4,7 @@
     ./agent-offscreen.nix
     ./aseprite.nix
     ./bb.nix
+    ./claude-proxy.nix
     ./common.nix
     ./dolphin.nix
     ./godot.nix

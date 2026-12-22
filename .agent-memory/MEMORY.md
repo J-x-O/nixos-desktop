@@ -2,3 +2,4 @@
 - [Agent skills module](agent-skills-module.md) — shared skills, dispatch policy, memory rules 8-9 and the Operator preferences list live in agent-memory.nix (2026-12-15)
 - [Vault keyring](vault-keyring.md) — SSH passphrases + agent tokens in password-locked keyring collection, with-secret, open TODOs (2026-12-18)
 - [ii patch series](ii-patch-series.md) — illogical-impulse patched from patches/, no fork; follow-ups CI/settings/sidebar (2026-12-18)
+- [Claude proxy](claude-proxy.md) — `claude` goes through CLIProxyAPI on the homeserver; connectors off, usage script goes stale (2026-12-23)
