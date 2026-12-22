@@ -8,7 +8,7 @@ Since 2026-12-18 SSH key passphrases (personal, homeserver-backup, infrastructur
 
 **Why:** the login keyring unlocks at login, so any process running as the user (AI agents) could read secrets silently. gcr-ssh-agent finds vault passphrases only while the vault is open and never unlocks it itself, hence the Match exec hook.
 
-**How to apply:** never move secrets back to the login keyring or into plaintext files; agents use `with-secret`, never `vault get` into their own output.
+**How to apply:** never move secrets back to the login keyring or into plaintext files (one exception, decided by the operator: the CLIProxyAPI key, see [[claude-proxy]]); agents use `with-secret`, never `vault get` into their own output.
 
 Open TODOs (2026-12-19):
 - `personal` key (renamed from `homeserver` on 2026-12-19) is added to `/home/jesco/Documents/home-server/hosts/homeserver/default.nix` alongside `infrastructure`. Once deployed to the homeserver, switch `~/.ssh/config.d/hosts.conf` to `~/.ssh/personal` and remove the `infrastructure` key from `home-server`.

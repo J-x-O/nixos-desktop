@@ -1,19 +1,22 @@
 # Points `claude` (terminal and T3 Code) at CLIProxyAPI on the homeserver
 # (home-server repo, modules/cliproxyapi.nix), which spreads requests over several subscriptions.
 #
-#   claude          through the proxy; the API key comes from the vault, so it may ask for the vault password
+#   claude          through the proxy; the API key comes from the login keyring
 #   claude-direct   the plain CLI with its own /login
 #
-# Falls back to the direct login, with a note on stderr, when the proxy is unreachable,
-# no key is stored, or the vault dialog is dismissed. Store the key once per PC:
+# Falls back to the direct login, with a note on stderr, when the proxy is unreachable or
+# no key is stored. The key is in the login keyring, not the vault (operator's choice): it only
+# opens our own proxy, and T3 Code starts `claude` in the background, where a vault dialog
+# would keep popping up. Store it once per PC:
 #   ssh -i ~/.ssh/homeserver jesco@homeserver sudo cat /run/secrets/cliproxyapi/api-key \
-#     | vault store "Agent token: cliproxyapi" service=agents name=cliproxyapi
-{ vars, ... }:
+#     | secret-tool store --collection=/org/freedesktop/secrets/collection/login --label="CLIProxyAPI key" service cliproxyapi name api-key
+{ pkgs, vars, ... }:
 let
   baseUrl = "https://llm.home.jesco.dev";
-  vault = "/etc/profiles/per-user/${vars.username}/bin/vault";
 in
 {
+  home-manager.users.${vars.username}.home.packages = [ pkgs.libsecret ];  # secret-tool
+
   # An overlay, so T3 Code's bundled `claude` is the same wrapper.
   nixpkgs.overlays = [
     (final: prev:
@@ -22,7 +25,7 @@ in
 
         claude = final.writeShellApplication {
           name = "claude";
-          runtimeInputs = [ final.curl final.coreutils ];
+          runtimeInputs = [ final.curl final.coreutils final.libsecret ];
           text = ''
             direct() {
               [ $# -eq 0 ] || echo "claude: $1, using the direct login" >&2
@@ -42,17 +45,8 @@ in
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 4 ${baseUrl}/v1/models || true)
             [ "$code" = 401 ] || direct "proxy not reachable"
 
-            ${vault} has service=agents name=cliproxyapi 2>/dev/null || direct "no proxy key in the vault"
-
-            # T3 Code checks the account in the background with this flag: never open a dialog for it
-            for a in "$@"; do
-              if [ "$a" = --no-session-persistence ] && [ "$(${vault} status)" != unlocked ]; then
-                direct "vault locked"
-              fi
-            done
-
-            key=$(timeout 120 ${vault} get service=agents name=cliproxyapi) || direct "vault not unlocked"
-            [ -n "$key" ] || direct "empty proxy key"
+            key=$(timeout 10 secret-tool lookup service cliproxyapi name api-key) || true
+            [ -n "$key" ] || direct "no proxy key in the login keyring"
 
             export ANTHROPIC_BASE_URL=${baseUrl}
             export ANTHROPIC_AUTH_TOKEN=$key
