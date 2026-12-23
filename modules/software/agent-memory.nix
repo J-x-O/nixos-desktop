@@ -49,7 +49,7 @@
     - Keep image viewing to a minimum (screenshots, renders): images cost a lot of tokens. Look only when the task needs it.
     - Write design and legal copy in German, unless the project says otherwise.
     - You may merge your own reviewed `wip/` branches after the project's checks pass, without asking.
-    - GUI apps for screenshots or visual checks never open as a normal window on the operator's screens. Run them with `agent-offscreen` (a hidden headless Hyprland monitor; no focus change, unreachable by the cursor): `agent-offscreen run <cmd>`, then `agent-offscreen shot <file.png> [class-or-title]`, and `agent-offscreen stop` when done. Browser pages go through the preview or browser tools instead. If `agent-offscreen` fails, stop and ask; don't fall back to a visible window.
+    - Never open a window on the operator's screens. Before starting anything with a GUI (screenshots, visual checks, driving an app from a script), follow the `screenshot` skill: `agent-offscreen run [--for 5m] <cmd>`, `agent-offscreen shot <file.png> [class-or-title]`, `agent-offscreen stop`. Every window goes through it, also second copies, restarts and runs without a picture. Browser pages go through the preview or browser tools instead. If `agent-offscreen` fails, stop and ask; don't fall back to a visible window.
 
     # How AI work is run (applies to every project)
 
